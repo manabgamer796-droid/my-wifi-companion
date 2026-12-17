@@ -72,11 +72,20 @@ def test_project_health():
 
 
 def test_tp_link_integration():
-    assert client.get("/integrations/tp-link").status_code == 200
+    response = client.get("/integrations/tp-link")
+    assert response.status_code == 200
+
+    data = response.json()
+
+    assert data["brand"] == "tp-link"
+    assert "status" in data
+    assert "connected_devices" in data
+    assert isinstance(data["connected_devices"], list)
+    assert "wifi_settings" in data
+    assert isinstance(data["wifi_settings"], dict)
 
 
 def test_unsupported_router_integration():
     response = client.get("/integrations/unknown")
     assert response.status_code == 404
     assert "Unsupported router brand" in response.json()["detail"]
-
