@@ -1,227 +1,358 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My WiFi Companion</title>
-    <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-        body {
-            font-family: Arial, sans-serif;
-            background: #0b1120;
-            color: #f8fafc;
-            padding: 30px;
-        }
-
-        header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 15px;
-            margin-bottom: 35px;
-        }
-
-        h1 {
-            font-size: 28px;
-        }
-
-        header p {
-            color: #94a3b8;
-            margin-top: 6px;
-        }
-
-        .status {
-            background: #123d32;
-            color: #4ade80;
-            padding: 10px 16px;
-            border-radius: 20px;
-        }
-
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 20px;
-        }
-
-        .card {
-            background: #172033;
-            border: 1px solid #29364d;
-            border-radius: 16px;
-            padding: 24px;
-        }
-
-        .card h2 {
-            font-size: 15px;
-            color: #94a3b8;
-            margin-bottom: 18px;
-        }
-
-        .value {
-            font-size: 25px;
-            font-weight: bold;
-            overflow-wrap: anywhere;
-        }
-
-        .description {
-            color: #94a3b8;
-            font-size: 13px;
-            margin-top: 10px;
-        }
-
-        .section {
-            margin-top: 28px;
-        }
-
-        .section h2 {
-            margin-bottom: 16px;
-        }
-
-        button {
-            background: #2563eb;
-            color: white;
-            border: none;
-            padding: 12px 20px;
-            border-radius: 9px;
-            cursor: pointer;
-            margin-top: 20px;
-            font-size: 14px;
-        }
-
-        button:hover {
-            background: #1d4ed8;
-        }
-
-        footer {
-            color: #64748b;
-            margin-top: 35px;
-            text-align: center;
-            font-size: 13px;
-        }
-
-        @media (max-width: 600px) {
-            body {
-                padding: 18px;
-            }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My WiFi Companion</title>
+<style>
+:root {
+    --bg: #080d19;
+    --panel: #111a2b;
+    --border: #243149;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --blue: #60a5fa;
+    --green: #4ade80;
+    --red: #f87171;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+    font-family: Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding: 28px;
+}
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 30px;
+}
+h1 { font-size: 27px; }
+.subtitle, .muted { color: var(--muted); }
+.subtitle { margin-top: 7px; font-size: 14px; }
+.header-right { display: flex; align-items: center; gap: 12px; }
+.status {
+    background: #123d32;
+    color: var(--green);
+    padding: 10px 15px;
+    border-radius: 30px;
+    font-size: 13px;
+}
+button {
+    background: #2563eb;
+    color: white;
+    border: 0;
+    border-radius: 9px;
+    padding: 11px 16px;
+    cursor: pointer;
+}
+button:hover { background: #1d4ed8; }
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 17px;
+}
+.card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    padding: 21px;
+    min-width: 0;
+}
+.card h2 {
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 17px;
+}
+.value {
+    font-size: 25px;
+    font-weight: bold;
+    overflow-wrap: anywhere;
+}
+.description { color: var(--muted); font-size: 12px; margin-top: 9px; }
+.section { margin-top: 23px; }
+.section h2 { font-size: 17px; margin-bottom: 17px; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; min-width: 550px; }
+th, td {
+    padding: 13px 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+}
+th { color: var(--muted); font-weight: 500; }
+td { color: #e2e8f0; }
+.empty { color: var(--muted); padding: 18px 0; font-size: 13px; }
+.good { color: var(--green); }
+.bad { color: var(--red); }
+.two-columns {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 18px;
+}
+.message { color: var(--muted); font-size: 14px; line-height: 1.6; }
+footer {
+    text-align: center;
+    color: #64748b;
+    font-size: 12px;
+    margin-top: 35px;
+}
+@media(max-width: 600px) {
+    body { padding: 16px; }
+    h1 { font-size: 23px; }
+    .header-right { width: 100%; justify-content: space-between; }
+}
+</style>
 </head>
 <body>
 
-    <header>
-        <div>
-            <h1>My WiFi Companion</h1>
-            <p>Network monitoring dashboard</p>
+<header>
+    <div>
+        <h1>My WiFi Companion</h1>
+        <p class="subtitle">Network monitoring dashboard</p>
+    </div>
+    <div class="header-right">
+        <span class="status" id="api-status">● Connecting</span>
+        <button onclick="loadDashboard()">Refresh</button>
+    </div>
+</header>
+
+<main>
+    <div class="grid">
+        <div class="card">
+            <h2>Internet Connection</h2>
+            <div class="value" id="internet">Loading...</div>
+            <p class="description">Network connectivity</p>
         </div>
-        <div class="status">● API Dashboard</div>
-    </header>
-
-    <main>
-        <div class="grid">
-            <div class="card">
-                <h2>Internet Connection</h2>
-                <div class="value" id="internet">Loading...</div>
-                <p class="description">Current network connectivity</p>
-            </div>
-
-            <div class="card">
-                <h2>Local IP Address</h2>
-                <div class="value" id="local-ip">Loading...</div>
-                <p class="description">Detected local address</p>
-            </div>
-
-            <div class="card">
-                <h2>Gateway</h2>
-                <div class="value" id="gateway">Loading...</div>
-                <p class="description">Network gateway</p>
-            </div>
-
-            <div class="card">
-                <h2>Detected Devices</h2>
-                <div class="value" id="devices">Loading...</div>
-                <p class="description">Devices visible to this environment</p>
-            </div>
+        <div class="card">
+            <h2>Local IP Address</h2>
+            <div class="value" id="local-ip">Loading...</div>
+            <p class="description">Detected local address</p>
         </div>
+        <div class="card">
+            <h2>Gateway</h2>
+            <div class="value" id="gateway">Loading...</div>
+            <p class="description">Network gateway</p>
+        </div>
+        <div class="card">
+            <h2>Detected Devices</h2>
+            <div class="value" id="device-count">Loading...</div>
+            <p class="description">Visible to this environment</p>
+        </div>
+    </div>
 
-        <div class="section card">
+    <section class="section card">
+        <h2>Router Status</h2>
+        <p class="message" id="router-status">Loading router status...</p>
+    </section>
+
+    <section class="section card">
+        <h2>Connected Devices</h2>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr><th>Name</th><th>IP Address</th><th>MAC Address</th><th>Status</th></tr>
+                </thead>
+                <tbody id="devices-table"></tbody>
+            </table>
+        </div>
+        <p class="empty" id="devices-empty">Loading devices...</p>
+    </section>
+
+    <div class="two-columns section">
+        <section class="card">
             <h2>Network Diagnostics</h2>
-            <p id="network-message">Loading network information...</p>
-            <button onclick="loadDashboard()">Refresh Dashboard</button>
-        </div>
-
-        <div class="section card">
+            <p class="message" id="network-message">Loading...</p>
+        </section>
+        <section class="card">
             <h2>Wi-Fi Information</h2>
-            <p id="wifi-info">Loading Wi-Fi information...</p>
+            <p class="message" id="wifi-info">Loading...</p>
+        </section>
+    </div>
+
+    <section class="section card">
+        <h2>Network History</h2>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr><th>Internet</th><th>Local IP</th><th>Gateway</th><th>Time</th></tr>
+                </thead>
+                <tbody id="network-history"></tbody>
+            </table>
         </div>
+        <p class="empty" id="network-empty">Loading history...</p>
+    </section>
 
-        <div class="section card">
-            <h2>System Information</h2>
-            <p id="system-info">Loading system information...</p>
+    <section class="section card">
+        <h2>Device History</h2>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr><th>Name</th><th>IP Address</th><th>MAC Address</th><th>Status</th><th>Time</th></tr>
+                </thead>
+                <tbody id="device-history"></tbody>
+            </table>
         </div>
-    </main>
+        <p class="empty" id="history-empty">Loading history...</p>
+    </section>
 
-    <footer>
-        My WiFi Companion · Network Management Dashboard
-    </footer>
+    <section class="section card">
+        <h2>System Information</h2>
+        <p class="message" id="system-info">Loading...</p>
+    </section>
+</main>
 
-    <script>
-        async function fetchData(endpoint) {
-            const response = await fetch(endpoint);
+<footer>My WiFi Companion · Network Monitoring</footer>
 
-            if (!response.ok) {
-                throw new Error("API request failed");
-            }
+<script>
+async function fetchData(endpoint) {
+    const response = await fetch(endpoint);
+    if (!response.ok) throw new Error(endpoint + " failed");
+    return response.json();
+}
 
-            return response.json();
+function setText(id, value) {
+    document.getElementById(id).textContent = value ?? "Unknown";
+}
+
+function formatTime(value) {
+    if (!value) return "Unknown";
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? value : date.toLocaleString();
+}
+
+function renderRows(id, emptyId, rows, columns) {
+    const body = document.getElementById(id);
+    body.replaceChildren();
+
+    document.getElementById(emptyId).hidden = rows.length > 0;
+
+    if (!rows.length) return;
+
+    for (const item of rows) {
+        const tr = document.createElement("tr");
+
+        for (const column of columns) {
+            const td = document.createElement("td");
+            const value = column.get(item);
+            td.textContent = value ?? "—";
+            tr.appendChild(td);
         }
 
-        async function loadDashboard() {
-            try {
-                const [network, devices, wifi, system] = await Promise.all([
-                    fetchData("/network/status"),
-                    fetchData("/devices/"),
-                    fetchData("/wifi/settings"),
-                    fetchData("/system/info")
-                ]);
+        body.appendChild(tr);
+    }
+}
 
-                document.getElementById("internet").textContent =
-                    network.internet_available ? "Available" : "Unavailable";
+async function loadDashboard() {
+    setText("api-status", "● Refreshing");
 
-                document.getElementById("local-ip").textContent =
-                    network.local_ip;
+    const endpoints = [
+        "/network/status",
+        "/devices/",
+        "/wifi/settings",
+        "/system/info",
+        "/router/status",
+        "/history/network?limit=10",
+        "/history/devices?limit=10"
+    ];
 
-                document.getElementById("gateway").textContent =
-                    network.gateway;
+    const results = await Promise.allSettled(endpoints.map(fetchData));
+    const data = {};
 
-                document.getElementById("devices").textContent =
-                    devices.connected;
+    endpoints.forEach((endpoint, index) => {
+        if (results[index].status === "fulfilled") {
+            data[endpoint] = results[index].value;
+        }
+    });
 
-                document.getElementById("network-message").textContent =
-                    network.message;
-
-                document.getElementById("wifi-info").textContent =
-                    "SSID: " + wifi.wifi.ssid +
-                    " | Security: " + wifi.wifi.security +
-                    " | Status: " + wifi.wifi.status;
-
-                document.getElementById("system-info").textContent =
-                    system.system.operating_system +
-                    " | Python " + system.system.python_version +
-                    " | " + system.system.architecture;
-
-            } catch (error) {
-                document.getElementById("network-message").textContent =
-                    "Unable to load dashboard data. Check the API server.";
-            }
+    try {
+        const network = data["/network/status"];
+        if (network) {
+            setText("internet", network.internet_available ? "Available" : "Unavailable");
+            setText("local-ip", network.local_ip);
+            setText("gateway", network.gateway);
+            setText("network-message", network.message);
+        } else {
+            setText("internet", "Unavailable");
+            setText("network-message", "Network data could not be loaded.");
         }
 
-        loadDashboard();
-    </script>
+        const devices = data["/devices/"];
+        if (devices) {
+            setText("device-count", devices.connected);
+            renderRows("devices-table", "devices-empty", devices.devices || [], [
+                {get: d => d.name},
+                {get: d => d.ip_address},
+                {get: d => d.mac_address},
+                {get: d => d.connected ? "Connected" : "Disconnected"}
+            ]);
+        } else {
+            setText("device-count", "Unavailable");
+            setText("devices-empty", "Device data could not be loaded.");
+        }
 
+        const router = data["/router/status"];
+        setText("router-status", router
+            ? router.message + " HTTP: " + router.http_status +
+              ". Authentication verified: " + router.authenticated
+            : "Router status unavailable.");
+
+        const wifi = data["/wifi/settings"];
+        setText("wifi-info", wifi
+            ? "SSID: " + wifi.wifi.ssid + " | Security: " +
+              wifi.wifi.security + " | Status: " + wifi.wifi.status
+            : "Wi-Fi information unavailable.");
+
+        const system = data["/system/info"];
+        setText("system-info", system
+            ? system.system.operating_system + " | Python " +
+              system.system.python_version + " | " +
+              system.system.architecture
+            : "System information unavailable.");
+
+        const networkHistory = data["/history/network?limit=10"];
+        if (networkHistory) {
+            renderRows("network-history", "network-empty", networkHistory, [
+                {get: d => d.internet_available ? "Available" : "Unavailable"},
+                {get: d => d.local_ip},
+                {get: d => d.gateway},
+                {get: d => formatTime(d.recorded_at)}
+            ]);
+        } else {
+            setText("network-empty", "Network history unavailable.");
+        }
+
+        const deviceHistory = data["/history/devices?limit=10"];
+        if (deviceHistory) {
+            renderRows("device-history", "history-empty", deviceHistory, [
+                {get: d => d.name},
+                {get: d => d.ip_address},
+                {get: d => d.mac_address},
+                {get: d => d.connected ? "Connected" : "Disconnected"},
+                {get: d => formatTime(d.recorded_at)}
+            ]);
+        } else {
+            setText("history-empty", "Device history unavailable.");
+        }
+
+        const success = results.filter(r => r.status === "fulfilled").length;
+        setText("api-status", success === endpoints.length
+            ? "● All systems responding"
+            : "● Partial API response");
+
+    } catch (error) {
+        setText("api-status", "● Dashboard error");
+        console.error(error);
+    }
+}
+
+loadDashboard();
+setInterval(loadDashboard, 30000);
+</script>
 </body>
 </html>
