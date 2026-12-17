@@ -22,11 +22,19 @@ class TPLinkAdapter(RouterAdapter):
                 timeout=3
             )
 
+            if 200 <= response.status_code < 400:
+                return {
+                    "brand": "TP-Link",
+                    "status": "reachable",
+                    "http_status": response.status_code,
+                    "message": "Router web interface responded"
+                }
+
             return {
                 "brand": "TP-Link",
-                "status": "reachable",
+                "status": "http_error",
                 "http_status": response.status_code,
-                "message": "Router web interface responded"
+                "message": "Router web interface returned an HTTP error"
             }
 
         except requests.Timeout:
