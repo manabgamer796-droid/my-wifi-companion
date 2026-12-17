@@ -89,3 +89,25 @@ def test_unsupported_router_integration():
     response = client.get("/integrations/unknown")
     assert response.status_code == 404
     assert "Unsupported router brand" in response.json()["detail"]
+
+
+def test_network_history():
+    response = client.get("/history/network")
+    assert response.status_code == 200
+    assert isinstance(response.json(), list)
+
+
+def test_device_history():
+    response = client.get("/history/devices")
+    assert response.status_code == 200
+    assert isinstance(response.json(), list)
+
+
+def test_network_history_limit_validation():
+    assert client.get("/history/network?limit=0").status_code == 422
+    assert client.get("/history/network?limit=501").status_code == 422
+
+
+def test_device_history_limit_validation():
+    assert client.get("/history/devices?limit=0").status_code == 422
+    assert client.get("/history/devices?limit=501").status_code == 422
