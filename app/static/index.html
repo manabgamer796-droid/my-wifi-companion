@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My WiFi Companion</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #0b1120;
+            color: #f8fafc;
+            padding: 30px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 35px;
+        }
+
+        h1 {
+            font-size: 28px;
+        }
+
+        header p {
+            color: #94a3b8;
+            margin-top: 6px;
+        }
+
+        .status {
+            background: #123d32;
+            color: #4ade80;
+            padding: 10px 16px;
+            border-radius: 20px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: #172033;
+            border: 1px solid #29364d;
+            border-radius: 16px;
+            padding: 24px;
+        }
+
+        .card h2 {
+            font-size: 15px;
+            color: #94a3b8;
+            margin-bottom: 18px;
+        }
+
+        .value {
+            font-size: 25px;
+            font-weight: bold;
+            overflow-wrap: anywhere;
+        }
+
+        .description {
+            color: #94a3b8;
+            font-size: 13px;
+            margin-top: 10px;
+        }
+
+        .section {
+            margin-top: 28px;
+        }
+
+        .section h2 {
+            margin-bottom: 16px;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 9px;
+            cursor: pointer;
+            margin-top: 20px;
+            font-size: 14px;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        footer {
+            color: #64748b;
+            margin-top: 35px;
+            text-align: center;
+            font-size: 13px;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div>
+            <h1>My WiFi Companion</h1>
+            <p>Network monitoring dashboard</p>
+        </div>
+        <div class="status">● API Dashboard</div>
+    </header>
+
+    <main>
+        <div class="grid">
+            <div class="card">
+                <h2>Internet Connection</h2>
+                <div class="value" id="internet">Loading...</div>
+                <p class="description">Current network connectivity</p>
+            </div>
+
+            <div class="card">
+                <h2>Local IP Address</h2>
+                <div class="value" id="local-ip">Loading...</div>
+                <p class="description">Detected local address</p>
+            </div>
+
+            <div class="card">
+                <h2>Gateway</h2>
+                <div class="value" id="gateway">Loading...</div>
+                <p class="description">Network gateway</p>
+            </div>
+
+            <div class="card">
+                <h2>Detected Devices</h2>
+                <div class="value" id="devices">Loading...</div>
+                <p class="description">Devices visible to this environment</p>
+            </div>
+        </div>
+
+        <div class="section card">
+            <h2>Network Diagnostics</h2>
+            <p id="network-message">Loading network information...</p>
+            <button onclick="loadDashboard()">Refresh Dashboard</button>
+        </div>
+
+        <div class="section card">
+            <h2>Wi-Fi Information</h2>
+            <p id="wifi-info">Loading Wi-Fi information...</p>
+        </div>
+
+        <div class="section card">
+            <h2>System Information</h2>
+            <p id="system-info">Loading system information...</p>
+        </div>
+    </main>
+
+    <footer>
+        My WiFi Companion · Network Management Dashboard
+    </footer>
+
+    <script>
+        async function fetchData(endpoint) {
+            const response = await fetch(endpoint);
+
+            if (!response.ok) {
+                throw new Error("API request failed");
+            }
+
+            return response.json();
+        }
+
+        async function loadDashboard() {
+            try {
+                const [network, devices, wifi, system] = await Promise.all([
+                    fetchData("/network/status"),
+                    fetchData("/devices/"),
+                    fetchData("/wifi/settings"),
+                    fetchData("/system/info")
+                ]);
+
+                document.getElementById("internet").textContent =
+                    network.internet_available ? "Available" : "Unavailable";
+
+                document.getElementById("local-ip").textContent =
+                    network.local_ip;
+
+                document.getElementById("gateway").textContent =
+                    network.gateway;
+
+                document.getElementById("devices").textContent =
+                    devices.connected;
+
+                document.getElementById("network-message").textContent =
+                    network.message;
+
+                document.getElementById("wifi-info").textContent =
+                    "SSID: " + wifi.wifi.ssid +
+                    " | Security: " + wifi.wifi.security +
+                    " | Status: " + wifi.wifi.status;
+
+                document.getElementById("system-info").textContent =
+                    system.system.operating_system +
+                    " | Python " + system.system.python_version +
+                    " | " + system.system.architecture;
+
+            } catch (error) {
+                document.getElementById("network-message").textContent =
+                    "Unable to load dashboard data. Check the API server.";
+            }
+        }
+
+        loadDashboard();
+    </script>
+
+</body>
+</html>
