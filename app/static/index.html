@@ -147,6 +147,28 @@ footer {
     </div>
 
     <section class="section card">
+        <h2>Network Stability</h2>
+        <div class="grid">
+            <div>
+                <div class="value" id="uptime-percentage">Loading...</div>
+                <p class="description">Network uptime</p>
+            </div>
+            <div>
+                <div class="value" id="stability-rating">Loading...</div>
+                <p class="description">Stability rating</p>
+            </div>
+            <div>
+                <div class="value" id="total-checks">Loading...</div>
+                <p class="description">Total checks</p>
+            </div>
+            <div>
+                <div class="value" id="failed-checks">Loading...</div>
+                <p class="description">Failed checks</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="section card">
         <h2>Router Status</h2>
         <p class="message" id="router-status">Loading router status...</p>
     </section>
@@ -199,6 +221,19 @@ footer {
             </table>
         </div>
         <p class="empty" id="history-empty">Loading history...</p>
+    </section>
+
+    <section class="section card">
+        <h2>Outage History</h2>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr><th>Started</th><th>Recovered</th><th>Duration</th><th>Status</th></tr>
+                </thead>
+                <tbody id="outage-history"></tbody>
+            </table>
+        </div>
+        <p class="empty" id="outage-empty">Loading outage history...</p>
     </section>
 
     <section class="section card">
@@ -258,7 +293,9 @@ async function loadDashboard() {
         "/system/info",
         "/router/status",
         "/history/network?limit=10",
-        "/history/devices?limit=10"
+        "/history/devices?limit=10",
+        "/history/outages?limit=10",
+        "/history/stability"
     ];
 
     const results = await Promise.allSettled(endpoints.map(fetchData));
@@ -285,12 +322,16 @@ async function loadDashboard() {
         const devices = data["/devices/"];
         if (devices) {
             setText("device-count", devices.connected);
-            renderRows("devices-table", "devices-empty", devices.devices || [], [
+            const deviceList = devices.devices || [];
+            renderRows("devices-table", "devices-empty", deviceList, [
                 {get: d => d.name},
                 {get: d => d.ip_address},
                 {get: d => d.mac_address},
                 {get: d => d.connected ? "Connected" : "Disconnected"}
             ]);
+            if (deviceList.length === 0) {
+                setText("devices-empty", "No connected devices detected.");
+            }
         } else {
             setText("device-count", "Unavailable");
             setText("devices-empty", "Device data could not be loaded.");
@@ -338,6 +379,44 @@ async function loadDashboard() {
             ]);
         } else {
             setText("history-empty", "Device history unavailable.");
+        }
+
+        const outageHistory = data["/history/outages?limit=10"];
+
+        if (outageHistory) {
+            renderRows("outage-history", "outage-empty", outageHistory, [
+                {get: d => formatTime(d.started_at)},
+                {get: d => formatTime(d.recovered_at)},
+                {get: d => d.duration_seconds == null
+                    ? (d.resolved ? "Unknown" : "Ongoing")
+                    : Math.floor(d.duration_seconds / 60) + "m " +
+                      (d.duration_seconds % 60) + "s"},
+                {get: d => d.status || (d.resolved ? "Recovered" : "Ongoing")}
+            ]);
+
+            if (outageHistory.length === 0) {
+                setText("outage-empty", "No outages recorded yet.");
+            }
+        } else {
+            setText("outage-empty", "Outage history unavailable.");
+        }
+
+        const stability = data["/history/stability"];
+
+        if (stability) {
+            setText("uptime-percentage",
+                stability.uptime_percentage == null
+                    ? "No data"
+                    : stability.uptime_percentage + "%"
+            );
+            setText("stability-rating", stability.stability_rating);
+            setText("total-checks", stability.total_checks);
+            setText("failed-checks", stability.failed_checks);
+        } else {
+            setText("uptime-percentage", "Unavailable");
+            setText("stability-rating", "Unavailable");
+            setText("total-checks", "Unavailable");
+            setText("failed-checks", "Unavailable");
         }
 
         const success = results.filter(r => r.status === "fulfilled").length;

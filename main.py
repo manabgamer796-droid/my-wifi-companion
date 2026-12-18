@@ -5,6 +5,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 
 from app.core.config import APP_NAME, APP_VERSION
+
 from app.api.router import router as router_api
 from app.api.devices import router as devices_api
 from app.api.wifi import router as wifi_api
@@ -14,6 +15,8 @@ from app.api.overview import router as overview_api
 from app.api.health import router as project_health_api
 from app.api.integrations import router as integrations_api
 from app.api.history import router as history_api
+from app.api.doctor import router as doctor_api
+
 
 app = FastAPI(title=APP_NAME, version=APP_VERSION)
 
@@ -34,6 +37,7 @@ app.include_router(overview_api)
 app.include_router(project_health_api)
 app.include_router(integrations_api)
 app.include_router(history_api)
+app.include_router(doctor_api)
 
 
 @app.get("/")
